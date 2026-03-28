@@ -1,0 +1,151 @@
+{
+  "version": "1.0.0",
+  "description": "Canonical taxonomy of Kannada regional dialects for the KannadaAI project",
+  "dialects": [
+    {
+      "id": "mysuru",
+      "name_en": "Mysuru / Old Mysore Kannada",
+      "name_kn": "ಮೈಸೂರು ಕನ್ನಡ",
+      "regions": ["Mysuru", "Mandya", "Chamarajanagara", "Hassan", "Tumkur"],
+      "districts": ["Mysuru", "Mandya", "Chamarajanagara", "Hassan", "Tumakuru"],
+      "linguistic_features": [
+        "Considered closest to standard/literary Kannada",
+        "Clear retroflex consonants",
+        "Features of Old Mysore Wodeyar court language",
+        "More Sanskrit loanwords"
+      ],
+      "influence_languages": ["Sanskrit", "Tamil"],
+      "example_phrases": [
+        {"kannada": "ನೀವು ಹೇಗಿದ್ದೀರಿ?", "transliteration": "Neevu hēgiddīri?", "meaning": "How are you? (formal)"},
+        {"kannada": "ಊಟ ಆಯಿತಾ?", "transliteration": "Ūṭa āyitā?", "meaning": "Have you eaten?"}
+      ]
+    },
+    {
+      "id": "north_karnataka",
+      "name_en": "North Karnataka Kannada",
+      "name_kn": "ಉತ್ತರ ಕರ್ನಾಟಕ ಕನ್ನಡ",
+      "regions": ["Dharwad", "Hubli", "Belagavi", "Bidar", "Kalburgi", "Raichur", "Koppal", "Bagalkot"],
+      "districts": ["Dharwad", "Gadag", "Haveri", "Belagavi", "Vijayapura", "Bidar", "Kalaburagi", "Raichur", "Koppal", "Yadgir", "Bagalkot"],
+      "linguistic_features": [
+        "Heavy Urdu and Marathi influence",
+        "Different verb conjugations from standard",
+        "Distinct intonation pattern",
+        "'ಅವ' instead of 'ಅವನು' (he)",
+        "Use of 'ಮಾಡ್ಕೊ' patterns",
+        "Flat tonal pattern compared to southern dialects"
+      ],
+      "influence_languages": ["Urdu", "Marathi", "Telugu"],
+      "example_phrases": [
+        {"kannada": "ಏನ್ ಮಾಡ್ತೀಯಾ?", "transliteration": "En māḍtīyā?", "meaning": "What are you doing? (colloquial)"},
+        {"kannada": "ಬಾ ಇಲ್ಲಿ", "transliteration": "Bā illi", "meaning": "Come here"},
+        {"kannada": "ಹೌದಲ್ಲ", "transliteration": "Haudalla", "meaning": "Isn't it? / Right?"}
+      ]
+    },
+    {
+      "id": "coastal_karnataka",
+      "name_en": "Coastal Karnataka Kannada (Karavali)",
+      "name_kn": "ಕರಾವಳಿ ಕನ್ನಡ / ಕರ್ನಾಟಕ ಕನ್ನಡ",
+      "regions": ["Dakshina Kannada", "Udupi", "Uttara Kannada"],
+      "districts": ["Dakshina Kannada", "Udupi", "Uttara Kannada"],
+      "linguistic_features": [
+        "Strong Tulu language influence",
+        "Konkani loanwords in Uttara Kannada",
+        "Different vowel sounds",
+        "Specific verb forms not found in standard Kannada",
+        "Code-switching with Tulu and Beary Bashe"
+      ],
+      "influence_languages": ["Tulu", "Konkani", "Malayalam", "Beary Bashe"],
+      "example_phrases": [
+        {"kannada": "ಏನ್ ಆತು?", "transliteration": "En ātu?", "meaning": "What happened?"},
+        {"kannada": "ಕಾಂಬಾ", "transliteration": "Kāmbā", "meaning": "Let's see / We'll see"}
+      ]
+    },
+    {
+      "id": "bengaluru_urban",
+      "name_en": "Bengaluru Urban Kannada",
+      "name_kn": "ಬೆಂಗಳೂರು ಕನ್ನಡ",
+      "regions": ["Bengaluru Urban", "Bengaluru Rural", "Ramanagara"],
+      "districts": ["Bengaluru Urban", "Bengaluru Rural", "Ramanagara"],
+      "linguistic_features": [
+        "Heavy English code-switching",
+        "Simplified grammar forms",
+        "Tech industry vocabulary",
+        "'da' tag question marker",
+        "Blend of all Karnataka dialects + English"
+      ],
+      "influence_languages": ["English", "Tamil", "Telugu", "Hindi"],
+      "example_phrases": [
+        {"kannada": "Meeting cancel ಆಯ್ತಾ?", "transliteration": "Meeting cancel āytā?", "meaning": "Did the meeting get cancelled?"},
+        {"kannada": "ಬಿಡು ದಾ, ಅದೆಲ್ಲ ಆಗಲ್ಲ", "transliteration": "Biḍu dā, adella āgalla", "meaning": "Leave it man, that won't happen"},
+        {"kannada": "Traffic ತುಂಬಾ ಇತ್ತು", "transliteration": "Traffic tumbā ittu", "meaning": "There was a lot of traffic"}
+      ]
+    },
+    {
+      "id": "kodava",
+      "name_en": "Kodava / Coorg Kannada",
+      "name_kn": "ಕೊಡವ ಕನ್ನಡ",
+      "regions": ["Kodagu"],
+      "districts": ["Kodagu"],
+      "linguistic_features": [
+        "Influenced by Kodava takk (Kodava language)",
+        "Distinct phonological features",
+        "Different pronoun system",
+        "Unique vocabulary from Kodava culture"
+      ],
+      "influence_languages": ["Kodava takk", "Malayalam", "Tamil"],
+      "example_phrases": [
+        {"kannada": "ಉಂಡಿಯಾ?", "transliteration": "Uṇḍiyā?", "meaning": "Have you eaten? (Kodava influenced)"}
+      ]
+    },
+    {
+      "id": "border_andhra",
+      "name_en": "Karnataka-Andhra Border Kannada",
+      "name_kn": "ಗಡಿ ಕನ್ನಡ (ಆಂಧ್ರ ಗಡಿ)",
+      "regions": ["Bellary", "Chitradurga (eastern parts)", "Kolar"],
+      "districts": ["Ballari", "Vijayanagara", "Kolar", "Chikkaballapura"],
+      "linguistic_features": [
+        "Heavy Telugu influence",
+        "Shared vocabulary with Telugu",
+        "Telugu intonation patterns"
+      ],
+      "influence_languages": ["Telugu"],
+      "example_phrases": []
+    },
+    {
+      "id": "border_maharashtra",
+      "name_en": "Karnataka-Maharashtra Border Kannada",
+      "name_kn": "ಗಡಿ ಕನ್ನಡ (ಮಹಾರಾಷ್ಟ್ರ ಗಡಿ)",
+      "regions": ["Belagavi", "Dharwad border areas"],
+      "districts": ["Belagavi"],
+      "linguistic_features": [
+        "Strong Marathi influence",
+        "Marathi loanwords",
+        "Shared border vocabulary"
+      ],
+      "influence_languages": ["Marathi"],
+      "example_phrases": []
+    }
+  ],
+  "recording_prompts": {
+    "greetings": [
+      "ನಮಸ್ಕಾರ, ನೀವು ಹೇಗಿದ್ದೀರಿ?",
+      "ಊಟ ಆಯಿತಾ?",
+      "ಎಲ್ಲಿಂದ ಬರ್ತಿದ್ದೀರಾ?"
+    ],
+    "daily_life": [
+      "ಇಂದು ಮಾರ್ಕೆಟ್‌ಗೆ ಹೋಗಬೇಕು",
+      "ಮನೆಯಲ್ಲಿ ಎಷ್ಟು ಜನ ಇದ್ದಾರೆ?",
+      "ಬಸ್ ಎಷ್ಟು ಗಂಟೆಗೆ ಬರುತ್ತೆ?"
+    ],
+    "numbers": [
+      "ಒಂದು, ಎರಡು, ಮೂರು, ನಾಲ್ಕು, ಐದು",
+      "ಹತ್ತು ರೂಪಾಯಿ ಕೊಡಿ",
+      "ನೂರು ಕೆಜಿ ಅಕ್ಕಿ ಬೇಕು"
+    ],
+    "questions": [
+      "ಇದು ಎಷ್ಟಾಗುತ್ತೆ?",
+      "ಇಲ್ಲಿಂದ ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ ಎಲ್ಲಿದೆ?",
+      "ಯಾವ ದಾರಿಯಲ್ಲಿ ಹೋಗಬೇಕು?"
+    ]
+  }
+}

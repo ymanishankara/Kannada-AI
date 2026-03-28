@@ -1,0 +1,6 @@
+@KannadaAI.Api_HostAddress = http://localhost:5152
+
+GET {{KannadaAI.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

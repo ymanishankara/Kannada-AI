@@ -1,0 +1,62 @@
+# KannadaAI .gitignore
+
+# ── .NET ───────────────────────────────────────────────────────────────
+*.user
+*.suo
+.vs/
+bin/
+obj/
+*.log
+*.nupkg
+TestResults/
+
+# ── Python ────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env
+*.egg-info/
+dist/
+build/
+*.cache
+
+# ── ML artifacts (large files — managed via HuggingFace Hub / DVC) ───
+models/
+*.bin
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+checkpoints/
+
+# ── Audio data (managed separately) ──────────────────────────────────
+recordings/
+*.wav
+*.mp3
+*.webm
+*.ogg
+*.flac
+!data/samples/*.wav   # Keep small sample files
+
+# ── IDE ───────────────────────────────────────────────────────────────
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ── OS ────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Secrets ───────────────────────────────────────────────────────────
+appsettings.Production.json
+*.pfx
+*.key
+secrets.json
+
+# ── Jupyter ───────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/

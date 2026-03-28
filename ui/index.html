@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="KannadaAI Data Collection — Record your Kannada dialect voice to help build an open-source AI for all of Karnataka." />
+  <title>KannadaAI — ಕನ್ನಡ ಧ್ವನಿ ಸಂಗ್ರಹ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ───────────────────────── Design Tokens ───────────────────────── */
+    :root {
+      --bg-base:       #0a0c15;
+      --bg-surface:    #111525;
+      --bg-card:       #161b30;
+      --bg-card-hover: #1d2440;
+      --accent-primary:  #f97316;
+      --accent-gold:     #fbbf24;
+      --accent-teal:     #22d3ee;
+      --accent-violet:   #a78bfa;
+      --text-primary:   #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted:     #475569;
+      --border:         rgba(255,255,255,0.07);
+      --border-accent:  rgba(249,115,22,0.4);
+      --glow-orange:    0 0 40px rgba(249,115,22,0.25);
+      --glow-teal:      0 0 40px rgba(34,211,238,0.2);
+      --radius-sm:  8px;
+      --radius-md:  14px;
+      --radius-lg:  22px;
+      --radius-xl:  32px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─────────────────────── Background Orbs ─────────────────────── */
+    .bg-orbs {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); opacity: 0.12;
+      animation: floatOrb 20s ease-in-out infinite;
+    }
+    .orb-1 { width: 600px; height: 600px; background: var(--accent-primary); top: -200px; left: -150px; animation-delay: 0s; }
+    .orb-2 { width: 400px; height: 400px; background: var(--accent-teal);   bottom: -100px; right: -100px; animation-delay: -7s; }
+    .orb-3 { width: 300px; height: 300px; background: var(--accent-violet);  top: 40%; left: 60%; animation-delay: -14s; }
+    @keyframes floatOrb {
+      0%,100% { transform: translate(0,0) scale(1); }
+      33%      { transform: translate(30px,-20px) scale(1.05); }
+      66%      { transform: translate(-20px,30px) scale(0.97); }
+    }
+
+    /* ─────────────────────── Layout ────────────────────────────────── */
+    .wrapper { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 20px 80px; }
+
+    /* ─────────────────────── Header ────────────────────────────────── */
+    header {
+      text-align: center;
+      padding: 60px 0 40px;
+    }
+    .logo-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(251,191,36,0.1));
+      border: 1px solid var(--border-accent);
+      border-radius: 50px;
+      padding: 8px 20px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-gold);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .logo-badge .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-gold) 70%, var(--accent-primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+    }
+    .subtitle-kn {
+      font-family: 'Noto Sans Kannada', sans-serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+    .subtitle-en {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ─────────────────────── Stats Strip ───────────────────────────── */
+    .stats-strip {
+      display: flex; gap: 16px; flex-wrap: wrap;
+      justify-content: center;
+      margin: 40px 0;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 24px;
+      text-align: center;
+      min-width: 120px;
+      flex: 1;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .stat-card:hover { border-color: var(--border-accent); transform: translateY(-3px); }
+    .stat-value { font-size: 1.8rem; font-weight: 800; color: var(--accent-primary); }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* ─────────────────────── Steps ─────────────────────────────────── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 0 0 40px;
+    }
+    .step {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex; align-items: flex-start; gap: 14px;
+    }
+    .step-num {
+      width: 36px; height: 36px; flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-gold));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem; color: #000;
+    }
+    .step h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+    .step p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+
+    /* ─────────────────────── Main Recorder Card ─────────────────────── */
+    .recorder-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: var(--glow-orange);
+      position: relative;
+      overflow: hidden;
+    }
+    .recorder-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+    }
+
+    /* ─── Dialect Selector ─── */
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .dialect-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+    .dialect-btn {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .dialect-btn:hover { border-color: rgba(249,115,22,0.5); background: var(--bg-card-hover); }
+    .dialect-btn.active {
+      border-color: var(--accent-primary);
+      background: rgba(249,115,22,0.1);
+      box-shadow: 0 0 20px rgba(249,115,22,0.15);
+    }
+    .dialect-btn .d-name-kn {
+      font-family: 'Noto Sans Kannada', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+    .dialect-btn .d-name-en {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ─── Prompt Display ─── */
+    .prompt-container { margin-bottom: 28px; }
+    .prompt-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      text-align: center;
+      min-height: 120px;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .prompt-kn {
+      font-family: 'Noto Sans Kannada', sans-serif;
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+    .prompt-en {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .prompt-counter {
+      font-size: 0.75rem;
+      color: var(--accent-teal);
+      font-weight: 600;
+    }
+
+    .prompt-nav {
+      display: flex; gap: 10px; margin-top: 12px;
+      justify-content: center;
+    }
+    .nav-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { border-color: var(--border-accent); color: var(--text-primary); }
+
+    /* ─── Waveform ─── */
+    .waveform-container {
+      height: 80px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 24px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    canvas#waveform { width: 100%; height: 100%; }
+    .waveform-placeholder {
+      position: absolute;
+      font-size: 0.8rem; color: var(--text-muted);
+    }
+
+    /* ─── Recording Button ─── */
+    .record-area { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    #record-btn {
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+      box-shadow: 0 0 30px rgba(220,38,38,0.4);
+      position: relative;
+    }
+    #record-btn.recording {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      animation: recordPulse 1.5s ease-in-out infinite;
+    }
+    #record-btn.ready {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-gold));
+      box-shadow: 0 0 30px rgba(249,115,22,0.5);
+    }
+    @keyframes recordPulse {
+      0%,100% { box-shadow: 0 0 30px rgba(220,38,38,0.5); transform: scale(1); }
+      50%      { box-shadow: 0 0 60px rgba(220,38,38,0.8); transform: scale(1.05); }
+    }
+    #record-btn svg { width: 36px; height: 36px; fill: white; }
+    #record-btn.recording .mic-icon { display: none; }
+    #record-btn.recording .stop-icon { display: block !important; }
+    .stop-icon { display: none; }
+
+    .record-status {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      height: 20px;
+      text-align: center;
+    }
+    .record-status.recording { color: #f87171; }
+    .record-status.ready     { color: #86efac; }
+
+    /* ─── Timer ─── */
+    #timer {
+      font-size: 2rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      display: none;
+    }
+
+    /* ─── Playback & Submit ─── */
+    .playback-area {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .playback-area.visible { display: flex; }
+
+    audio#playback { width: 100%; border-radius: var(--radius-sm); }
+
+    .action-row { display: flex; gap: 12px; }
+    .btn-primary {
+      flex: 1;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-gold));
+      color: #000;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--glow-orange); }
+    .btn-secondary {
+      padding: 14px 20px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--border-accent); color: var(--text-primary); }
+
+    /* ─── Progress Bar ─── */
+    .progress-section { margin-top: 32px; }
+    .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .progress-bar {
+      height: 6px; border-radius: 3px;
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-gold));
+      transition: width 0.5s ease;
+      width: 0%;
+    }
+
+    /* ─── Toast ─── */
+    #toast {
+      position: fixed;
+      bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 12px 24px;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 100;
+      display: flex; gap: 8px; align-items: center;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast .toast-emoji { font-size: 1.1rem; }
+
+    /* ─── Footer ─── */
+    footer {
+      text-align: center;
+      padding: 40px 0 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 2;
+    }
+    footer a { color: var(--accent-teal); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 600px) {
+      .recorder-card { padding: 24px 20px; }
+      .dialect-grid { grid-template-columns: repeat(2, 1fr); }
+      .action-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="wrapper">
+
+  <!-- ── Header ── -->
+  <header>
+    <div class="logo-badge">
+      <span class="dot"></span>
+      Open Source · ತೆರೆದ ಮೂಲ
+    </div>
+    <h1>KannadaAI ಕನ್ನಡ AI</h1>
+    <p class="subtitle-kn">ನಿಮ್ಮ ಕನ್ನಡ ಧ್ವನಿ ದಾಖಲಿಸಿ — Karnataka ಗಾಗಿ AI ನಿರ್ಮಿಸಿ</p>
+    <p class="subtitle-en">Record your voice in your natural Kannada dialect. Help build the first AI assistant that truly understands all of Karnataka.</p>
+  </header>
+
+  <!-- ── Stats ── -->
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-recordings">0</div>
+      <div class="stat-label">Recordings</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">6</div>
+      <div class="stat-label">Dialects</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">30</div>
+      <div class="stat-label">Prompts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-minutes">0</div>
+      <div class="stat-label">Minutes Recorded</div>
+    </div>
+  </div>
+
+  <!-- ── Steps ── -->
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <h3>Choose your dialect</h3>
+        <p>Select the region where you grew up or speak most naturally</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <h3>Read aloud</h3>
+        <p>Speak the prompt naturally in your dialect — no need to sound formal</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <h3>Submit & repeat</h3>
+        <p>Your recording trains the AI. Do as many as you like!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main Recorder ── -->
+  <div class="recorder-card">
+
+    <!-- Dialect Selector -->
+    <div class="section-label">1 — ನಿಮ್ಮ ಭಾಷಾ ಪ್ರದೇಶ ಆರಿಸಿ / Select Your Dialect Region</div>
+    <div class="dialect-grid" id="dialect-grid"></div>
+
+    <!-- Prompt -->
+    <div class="prompt-container">
+      <div class="section-label">2 — ಈ ವಾಕ್ಯವನ್ನು ಓದಿ / Read This Sentence</div>
+      <div class="prompt-box">
+        <div class="prompt-kn" id="prompt-kn">ಮೊದಲು ನಿಮ್ಮ ಭಾಷಾ ಪ್ರದೇಶ ಆರಿಸಿ</div>
+        <div class="prompt-en" id="prompt-en">First select your dialect region above</div>
+        <div class="prompt-counter" id="prompt-counter"></div>
+      </div>
+      <div class="prompt-nav">
+        <button class="nav-btn" id="prev-btn" onclick="prevPrompt()">← Previous</button>
+        <button class="nav-btn" id="next-btn" onclick="nextPrompt()">Next →</button>
+      </div>
+    </div>
+
+    <!-- Waveform -->
+    <div class="waveform-container">
+      <canvas id="waveform"></canvas>
+      <div class="waveform-placeholder" id="wf-placeholder">Waveform will appear while recording</div>
+    </div>
+
+    <!-- Record Button -->
+    <div class="record-area">
+      <div id="timer">0:00</div>
+      <button id="record-btn" onclick="toggleRecording()" aria-label="Start recording">
+        <!-- Mic Icon -->
+        <svg class="mic-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 15c1.66 0 3-1.34 3-3V6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 15.2 14.47 17 12 17s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V21c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>
+        </svg>
+        <!-- Stop Icon -->
+        <svg class="stop-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="12" height="12" rx="2"/>
+        </svg>
+      </button>
+      <div class="record-status" id="record-status">Select a dialect to start recording</div>
+    </div>
+
+    <!-- Playback -->
+    <div class="playback-area" id="playback-area">
+      <div class="section-label">3 — ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಸಲ್ಲಿಸಿ / Review & Submit</div>
+      <audio id="playback" controls></audio>
+      <div class="action-row">
+        <button class="btn-primary" onclick="submitRecording()">✅ Submit Recording ಸಲ್ಲಿಸಿ</button>
+        <button class="btn-secondary" onclick="retakeRecording()">↺ Retake</button>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span style="font-size:0.8rem;color:var(--text-muted)">Session Progress</span>
+        <span style="font-size:0.8rem;color:var(--accent-teal)" id="prog-text">0 / 10 recordings</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+  </div>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <p>🇮🇳 KannadaAI is 100% open source — <a href="https://github.com/YOUR_ORG/kannada-ai" target="_blank">GitHub</a> · <a href="https://discord.gg/kannadaai" target="_blank">Discord</a> · <a href="https://huggingface.co/kannadaai" target="_blank">HuggingFace</a></p>
+    <p>Recordings are stored locally in your browser and can be exported. Your privacy is respected.</p>
+    <p style="margin-top:8px;font-size:0.7rem;">Built with ❤️ for ಕನ್ನಡ · Apache 2.0 License</p>
+  </footer>
+
+</div>
+
+<!-- Toast -->
+<div id="toast"><span class="toast-emoji">✅</span><span id="toast-msg">Saved!</span></div>
+
+<script>
+/* ─────────────────────── Data ─────────────────────── */
+const DIALECTS = [
+  { id: 'mysuru',             kn: 'ಮೈಸೂರು ಕನ್ನಡ',      en: 'Mysuru / Old Mysore' },
+  { id: 'north_karnataka',    kn: 'ಉತ್ತರ ಕರ್ನಾಟಕ',    en: 'North Karnataka' },
+  { id: 'coastal_karnataka',  kn: 'ಕರಾವಳಿ ಕನ್ನಡ',      en: 'Coastal Karnataka' },
+  { id: 'bengaluru_urban',    kn: 'ಬೆಂಗಳೂರು ಕನ್ನಡ',    en: 'Bengaluru Urban' },
+  { id: 'kodava',             kn: 'ಕೊಡವ ಕನ್ನಡ',         en: 'Kodava / Coorg' },
+  { id: 'border_dialects',    kn: 'ಗಡಿ ಕನ್ನಡ',          en: 'Border Dialects' },
+];
+
+const PROMPTS = [
+  { kn: 'ನಮಸ್ಕಾರ, ನೀವು ಹೇಗಿದ್ದೀರಿ?',                   en: 'Hello, how are you?' },
+  { kn: 'ಊಟ ಆಯಿತಾ?',                                   en: 'Have you eaten?' },
+  { kn: 'ಇಂದು ಮಾರ್ಕೆಟ್‌ಗೆ ಹೋಗಬೇಕು',                    en: 'I need to go to the market today' },
+  { kn: 'ಬಸ್ ಎಷ್ಟು ಗಂಟೆಗೆ ಬರುತ್ತೆ?',                    en: 'What time does the bus come?' },
+  { kn: 'ಇದು ಎಷ್ಟಾಗುತ್ತೆ?',                              en: 'How much does this cost?' },
+  { kn: 'ನಾನು ಕನ್ನಡ ಮಾತನಾಡುತ್ತೇನೆ',                    en: 'I speak Kannada' },
+  { kn: 'ಇಲ್ಲಿಂದ ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆ ಎಲ್ಲಿದೆ?',               en: 'Where is the nearest hospital?' },
+  { kn: 'ಮನೆಯಲ್ಲಿ ಎಷ್ಟು ಜನ ಇದ್ದಾರೆ?',                   en: 'How many people are at home?' },
+  { kn: 'ಒಂದು, ಎರಡು, ಮೂರು, ನಾಲ್ಕು, ಐದು',               en: 'One, two, three, four, five' },
+  { kn: 'ಇಂದು ಹವಾಮಾನ ಚೆನ್ನಾಗಿದೆ',                       en: 'Today the weather is nice' },
+  { kn: 'ನಾಳೆ ನಮ್ಮ ಮನೆಗೆ ಬನ್ನಿ',                         en: 'Come to our house tomorrow' },
+  { kn: 'ಕಾಫಿ ಬೇಕಾ ಅಥವಾ ಚಹಾ?',                         en: 'Do you want coffee or tea?' },
+  { kn: 'ದಯವಿಟ್ಟು ನಿಧಾನವಾಗಿ ಮಾತನಾಡಿ',                  en: 'Please speak slowly' },
+  { kn: 'ನಾನು ಇದನ್ನು ಅರ್ಥ ಮಾಡಿಕೊಂಡಿಲ್ಲ',                en: 'I did not understand this' },
+  { kn: 'ಕರ್ನಾಟಕ ನನ್ನ ರಾಜ್ಯ, ಕನ್ನಡ ನನ್ನ ಭಾಷೆ',           en: 'Karnataka is my state, Kannada is my language' },
+];
+
+/* ─────────────────────── State ─────────────────────── */
+let selectedDialect = null;
+let currentPromptIdx = 0;
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingStartTime = null;
+let timerInterval = null;
+let analyser = null;
+let animFrame = null;
+let sessionCount = parseInt(localStorage.getItem('kn_session_count') || '0');
+let totalMinutes = parseFloat(localStorage.getItem('kn_total_minutes') || '0');
+
+/* ─────────────────────── Init ─────────────────────── */
+window.addEventListener('DOMContentLoaded', () => {
+  renderDialects();
+  updateStats();
+  updateProgress();
+  document.getElementById('prev-btn').disabled = true;
+  document.getElementById('next-btn').disabled = true;
+});
+
+function renderDialects() {
+  const grid = document.getElementById('dialect-grid');
+  grid.innerHTML = DIALECTS.map((d, i) => `
+    <button class="dialect-btn" id="dialect-${d.id}" onclick="selectDialect('${d.id}')" aria-label="Select ${d.en} dialect">
+      <span class="d-name-kn">${d.kn}</span>
+      <span class="d-name-en">${d.en}</span>
+    </button>
+  `).join('');
+}
+
+function selectDialect(id) {
+  selectedDialect = id;
+  document.querySelectorAll('.dialect-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`dialect-${id}`).classList.add('active');
+  currentPromptIdx = 0;
+  showPrompt();
+  document.getElementById('record-status').textContent = 'Press the microphone button to start recording';
+  document.getElementById('record-btn').classList.remove('ready');
+  document.getElementById('prev-btn').disabled = false;
+  document.getElementById('next-btn').disabled = false;
+}
+
+function showPrompt() {
+  const p = PROMPTS[currentPromptIdx];
+  document.getElementById('prompt-kn').textContent = p.kn;
+  document.getElementById('prompt-en').textContent = p.en;
+  document.getElementById('prompt-counter').textContent = `Prompt ${currentPromptIdx + 1} of ${PROMPTS.length}`;
+  hidePlayback();
+}
+
+function prevPrompt() { if (currentPromptIdx > 0) { currentPromptIdx--; showPrompt(); } }
+function nextPrompt() { if (currentPromptIdx < PROMPTS.length - 1) { currentPromptIdx++; showPrompt(); } }
+
+/* ─────────────────────── Recording ─────────────────────── */
+async function toggleRecording() {
+  if (!selectedDialect) {
+    showToast('⚠️', 'Please select a dialect first!');
+    return;
+  }
+  if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+    await startRecording();
+  } else {
+    stopRecording();
+  }
+}
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, sampleRate: 16000 } });
+    setupWaveform(stream);
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = onRecordingStop;
+    mediaRecorder.start();
+    recordingStartTime = Date.now();
+    startTimer();
+    document.getElementById('record-btn').classList.add('recording');
+    document.getElementById('record-status').textContent = 'Recording… speak naturally';
+    document.getElementById('record-status').className = 'record-status recording';
+    document.getElementById('wf-placeholder').style.display = 'none';
+  } catch (err) {
+    showToast('❌', 'Microphone access denied. Please allow microphone use.');
+  }
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    clearInterval(timerInterval);
+    cancelAnimationFrame(animFrame);
+    document.getElementById('record-btn').classList.remove('recording');
+    document.getElementById('record-btn').classList.add('ready');
+    document.getElementById('record-status').textContent = 'Recording complete — review below';
+    document.getElementById('record-status').className = 'record-status ready';
+    document.getElementById('timer').style.display = 'none';
+  }
+}
+
+function onRecordingStop() {
+  const blob = new Blob(audioChunks, { type: 'audio/webm' });
+  const url = URL.createObjectURL(blob);
+  const audio = document.getElementById('playback');
+  audio.src = url;
+  audio._blob = blob;
+  document.getElementById('playback-area').classList.add('visible');
+  clearWaveform();
+}
+
+function retakeRecording() {
+  hidePlayback();
+  document.getElementById('record-btn').classList.remove('ready');
+  document.getElementById('record-status').textContent = 'Press the microphone button to start recording';
+  document.getElementById('record-status').className = 'record-status';
+}
+
+function hidePlayback() {
+  document.getElementById('playback-area').classList.remove('visible');
+  document.getElementById('playback').src = '';
+}
+
+/* ─────────────────────── Submit ─────────────────────── */
+function submitRecording() {
+  const audio = document.getElementById('playback');
+  if (!audio._blob) return;
+
+  // Save metadata to localStorage (in real deployment, upload to server)
+  const duration = (Date.now() - recordingStartTime) / 60000;
+  const meta = {
+    dialect: selectedDialect,
+    promptIdx: currentPromptIdx,
+    promptKn: PROMPTS[currentPromptIdx].kn,
+    timestamp: new Date().toISOString(),
+    durationMin: duration.toFixed(2)
+  };
+
+  const recordings = JSON.parse(localStorage.getItem('kn_recordings') || '[]');
+  recordings.push(meta);
+  localStorage.setItem('kn_recordings', JSON.stringify(recordings));
+  sessionCount++;
+  totalMinutes = (parseFloat(totalMinutes) + duration).toFixed(1);
+  localStorage.setItem('kn_session_count', sessionCount);
+  localStorage.setItem('kn_total_minutes', totalMinutes);
+
+  // Download the audio file locally
+  const a = document.createElement('a');
+  a.href = audio.src;
+  a.download = `kannadaai_${selectedDialect}_${Date.now()}.webm`;
+  a.click();
+
+  showToast('✅', 'ಧನ್ಯವಾದ! Recording saved. Moving to next prompt…');
+  updateStats();
+  updateProgress();
+  hidePlayback();
+  document.getElementById('record-btn').classList.remove('ready');
+  document.getElementById('record-status').textContent = 'Press the microphone button to start recording';
+  document.getElementById('record-status').className = 'record-status';
+  clearWaveform();
+
+  setTimeout(() => {
+    if (currentPromptIdx < PROMPTS.length - 1) nextPrompt();
+  }, 1000);
+}
+
+/* ─────────────────────── Waveform ─────────────────────── */
+function setupWaveform(stream) {
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 256;
+  const source = audioCtx.createMediaStreamSource(stream);
+  source.connect(analyser);
+  drawWaveform();
+}
+
+function drawWaveform() {
+  const canvas = document.getElementById('waveform');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  const bufferLen = analyser.frequencyBinCount;
+  const dataArr = new Uint8Array(bufferLen);
+
+  function draw() {
+    animFrame = requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(dataArr);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const barWidth = (canvas.width / bufferLen) * 2.5;
+    let x = 0;
+    for (let i = 0; i < bufferLen; i++) {
+      const barHeight = (dataArr[i] / 255) * canvas.height;
+      const hue = 20 + (i / bufferLen) * 40;
+      ctx.fillStyle = `hsla(${hue}, 90%, 60%, 0.9)`;
+      ctx.fillRect(x, canvas.height - barHeight, barWidth - 1, barHeight);
+      x += barWidth;
+    }
+  }
+  draw();
+}
+
+function clearWaveform() {
+  const canvas = document.getElementById('waveform');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  document.getElementById('wf-placeholder').style.display = '';
+}
+
+/* ─────────────────────── Timer ─────────────────────── */
+function startTimer() {
+  const timerEl = document.getElementById('timer');
+  timerEl.style.display = 'block';
+  timerEl.textContent = '0:00';
+  timerInterval = setInterval(() => {
+    const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+    const m = Math.floor(elapsed / 60);
+    const s = String(elapsed % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${s}`;
+    if (elapsed >= 60) stopRecording(); // auto-stop at 60s
+  }, 500);
+}
+
+/* ─────────────────────── Stats & Progress ─────────────────────── */
+function updateStats() {
+  document.getElementById('stat-recordings').textContent = sessionCount;
+  document.getElementById('stat-minutes').textContent = parseFloat(totalMinutes).toFixed(1);
+}
+
+function updateProgress() {
+  const target = 10;
+  const pct = Math.min((sessionCount / target) * 100, 100);
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+  document.getElementById('prog-text').textContent = `${sessionCount} / ${target} recordings this session`;
+}
+
+/* ─────────────────────── Toast ─────────────────────── */
+function showToast(emoji, msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-emoji').textContent = emoji;
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
